@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Miro=20Hron=C4=8Dok?= <miro@hroncok.cz>
+Date: Tue, 18 Jun 2024 15:25:31 +0200
+Subject: [PATCH] 00429: GH-118943: Fix another race condition when generating
+ jit_stencils.h
+
+Another process might have already moved jit_stencils.h.new
+---
+ .../Build/2024-06-18-15-28-25.gh-issue-118943.aie7nn.rst   | 3 +++
+ Tools/jit/_targets.py                                      | 7 ++++++-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+ create mode 100644 Misc/NEWS.d/next/Build/2024-06-18-15-28-25.gh-issue-118943.aie7nn.rst
+
+diff --git a/Misc/NEWS.d/next/Build/2024-06-18-15-28-25.gh-issue-118943.aie7nn.rst b/Misc/NEWS.d/next/Build/2024-06-18-15-28-25.gh-issue-118943.aie7nn.rst
+new file mode 100644
+index 0000000000..997c990a96
+--- /dev/null
++++ b/Misc/NEWS.d/next/Build/2024-06-18-15-28-25.gh-issue-118943.aie7nn.rst
+@@ -0,0 +1,3 @@
++Fix a possible race condition affecting parallel builds configured with
++``--enable-experimental-jit``, in which :exc:`FileNotFoundError` could be caused by
++another process already moving ``jit_stencils.h.new`` to ``jit_stencils.h``.
+diff --git a/Tools/jit/_targets.py b/Tools/jit/_targets.py
+index 5604c429bc..73d10a1287 100644
+--- a/Tools/jit/_targets.py
++++ b/Tools/jit/_targets.py
+@@ -221,7 +221,12 @@ def build(
+                 file.write("\n")
+                 for line in _writer.dump(stencil_groups):
+                     file.write(f"{line}\n")
+-            jit_stencils_new.replace(jit_stencils)
++            try:
++                jit_stencils_new.replace(jit_stencils)
++            except FileNotFoundError:
++                # another process probably already moved the file
++                if not jit_stencils.is_file():
++                    raise
+         finally:
+             jit_stencils_new.unlink(missing_ok=True)
+ 
