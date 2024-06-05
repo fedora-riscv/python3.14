@@ -30,10 +30,10 @@ Co-authored-by: Lumír Balhar <frenzy.madness@gmail.com>
  3 files changed, 72 insertions(+), 4 deletions(-)
 
 diff --git a/Lib/site.py b/Lib/site.py
-index b63447d667..2476b1a484 100644
+index 7eace190f5..8d193abfbb 100644
 --- a/Lib/site.py
 +++ b/Lib/site.py
-@@ -404,8 +404,15 @@ def getsitepackages(prefixes=None):
+@@ -406,8 +406,15 @@ def getsitepackages(prefixes=None):
      return sitepackages
  
  def addsitepackages(known_paths, prefixes=None):
