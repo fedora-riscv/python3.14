@@ -17,7 +17,7 @@ URL: https://www.python.org/
 %global prerel b2
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: Python-2.0.1
 
 
@@ -58,11 +58,11 @@ License: Python-2.0.1
 #   IMPORTANT: When bootstrapping, it's very likely python-pip-wheel is
 #   not available. Turn off the rpmwheels bcond until
 #   python-pip is built with a wheel to get around the issue.
-%bcond_without bootstrap
+%bcond_with bootstrap
 
 # Whether to use RPM build wheels from the python-{pip,setuptools,wheel}-wheel packages
 # Uses upstream bundled prebuilt wheels otherwise
-%bcond_with rpmwheels
+%bcond_without rpmwheels
 # If the rpmwheels condition is disabled, we use the bundled wheel packages
 # from Python with the versions below.
 # This needs to be manually updated when we update Python.
@@ -125,10 +125,10 @@ Provides: bundled(python3dist(packaging)) = 24
 }
 
 # Expensive optimizations (mainly, profile-guided optimizations)
-%bcond_with optimizations
+%bcond_without optimizations
 
 # Run the test suite in %%check
-%bcond_with tests
+%bcond_without tests
 
 # Extra build for debugging the interpreter or C-API extensions
 # (the -debug subpackages)
@@ -1684,6 +1684,9 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Thu Jun 06 2024 Python Maint <python-maint@redhat.com> - 3.13.0~b2-3
+- Rebuilt for Python 3.13
+
 * Thu Jun 06 2024 Python Maint <python-maint@redhat.com> - 3.13.0~b2-2
 - Bootstrap for Python 3.13
 
