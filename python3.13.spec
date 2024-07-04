@@ -273,28 +273,34 @@ Obsoletes: python%{pybasever}%{?1:-%{1}}\
 
 BuildRequires: autoconf
 BuildRequires: bluez-libs-devel
-BuildRequires: bzip2
 BuildRequires: bzip2-devel
+%if %{with main_python}
 BuildRequires: desktop-file-utils
+%endif
 # See the runtime requirement in the -libs subpackage
 BuildRequires: expat-devel >= 2.6
 
 BuildRequires: findutils
+BuildRequires: gcc
+%if %{with tests}
 BuildRequires: gcc-c++
+%endif
 %if %{with gdbm}
 BuildRequires: gdbm-devel
 %endif
 BuildRequires: git-core
+%if %{with tests}
 BuildRequires: glibc-all-langpacks
+%endif
 BuildRequires: glibc-devel
-BuildRequires: gmp-devel
 BuildRequires: gnupg2
+%if %{with main_python}
 BuildRequires: libappstream-glib
+%endif
 %if %{undefined rhel}
 BuildRequires: libb2-devel
 %endif
 BuildRequires: libffi-devel
-BuildRequires: libGL-devel
 BuildRequires: libuuid-devel
 BuildRequires: libX11-devel
 BuildRequires: make
@@ -307,12 +313,15 @@ BuildRequires: python-rpm-macros
 BuildRequires: readline-devel
 BuildRequires: redhat-rpm-config >= 127
 BuildRequires: sqlite-devel
+%if %{with tests}
 BuildRequires: gdb
+%endif
 
-BuildRequires: tar
 BuildRequires: tcl-devel
 BuildRequires: tk-devel
+%if %{with tests}
 BuildRequires: tzdata
+%endif
 
 %if %{with jit}
 BuildRequires: clang(major) = 18
@@ -327,9 +336,6 @@ BuildRequires: xz-devel
 BuildRequires: zlib-devel
 
 BuildRequires: /usr/bin/dtrace
-
-# workaround http://bugs.python.org/issue19804 (test_uuid requires ifconfig)
-BuildRequires: /usr/sbin/ifconfig
 
 %if %{with rpmwheels}
 # Python 3.12 removed the deprecated imp module,
