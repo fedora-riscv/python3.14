@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Karolina Surma <ksurma@redhat.com>
+Date: Fri, 19 Jul 2024 11:20:27 +0200
+Subject: [PATCH] 00432: Account with abi_thread in
+ test_sysconfig.test_user_similar
+
+From https://github.com/python/cpython/pull/122017
+---
+ Lib/test/test_sysconfig.py | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/Lib/test/test_sysconfig.py b/Lib/test/test_sysconfig.py
+index ffb63452be..43cab7ba21 100644
+--- a/Lib/test/test_sysconfig.py
++++ b/Lib/test/test_sysconfig.py
+@@ -428,10 +428,10 @@ def test_user_similar(self):
+                 # bpo-44860: platlib of posix_user doesn't use sys.platlibdir,
+                 # whereas posix_prefix does.
+                 if name == 'platlib':
+-                    # Replace "/lib64/python3.11/site-packages" suffix
+-                    # with "/lib/python3.11/site-packages".
+-                    py_version_short = sysconfig.get_python_version()
+-                    suffix = f'python{py_version_short}/site-packages'
++                    # Replace "/lib64/python3.11{abi_thread}/site-packages" suffix
++                    # with "/lib/python3.11{abi_thread}/site-packages".
++                    py_version_abi = sysconfig._get_python_version_abi()
++                    suffix = f'python{py_version_abi}/site-packages'
+                     expected = expected.replace(f'/{sys.platlibdir}/{suffix}',
+                                                 f'/lib/{suffix}')
+                 self.assertEqual(user_path, expected)

@@ -6,7 +6,7 @@ Filters = [
 
 
     # TESTS:
-    '(zero-length|pem-certificate|uncompressed-zip) /usr/lib(64)?/python3\.\d+/test',
+    '(zero-length|pem-certificate|uncompressed-zip) /usr/lib(64)?/python3\.\d+t?/test',
 
 
     # OTHER DELIBERATES:
@@ -14,7 +14,7 @@ Filters = [
     'missing-call-to-chdir-with-chroot',
 
     # gethostbyname function calls gethostbyname
-    '(E|W): binary-or-shlib-calls-gethostbyname /usr/lib(64)?/python3\.\d+/lib-dynload/_socket\.',
+    '(E|W): binary-or-shlib-calls-gethostbyname /usr/lib(64)?/python3\.\d+t?/lib-dynload/_socket\.',
 
     # intentionally unversioned and selfobsoleted
     'unversioned-explicit-obsoletes python',
@@ -28,18 +28,18 @@ Filters = [
     'only-non-binary-in-usr-lib',
 
     # some devel files that are deliberately needed
-    'devel-file-in-non-devel-package /usr/include/python3\.\d+m?/pyconfig-(32|64)\.h',
-    'devel-file-in-non-devel-package /usr/lib(64)?/python3\.\d+/distutils/tests/xxmodule\.c',
+    'devel-file-in-non-devel-package /usr/include/python3\.\d+m?t?/pyconfig-(32|64)\.h',
+    'devel-file-in-non-devel-package /usr/lib(64)?/python3\.\d+t?/distutils/tests/xxmodule\.c',
     # ...or are used as test data
-    'devel-file-in-non-devel-package /usr/lib(64)?/python3\.\d+/test',
+    'devel-file-in-non-devel-package /usr/lib(64)?/python3\.\d+t?/test',
 
     # some bytecode is shipped without sources on purpose, as a space optimization
     # if this regex needs to be relaxed in the future, make sure it **does not** match pyc files in __pycache__
-    'python-bytecode-without-source /usr/lib(64)?/python3\.\d+/(encodings|pydoc_data)/[^/]+.pyc',
+    'python-bytecode-without-source /usr/lib(64)?/python3\.\d+t?/(encodings|pydoc_data)/[^/]+.pyc',
 
     # DUPLICATE FILES
     # test data are often duplicated
-    '(E|W): files-duplicate /usr/lib(64)?/python3\.\d+/(test|__phello__)/',
+    '(E|W): files-duplicate /usr/lib(64)?/python3\.\d+t?/(test|__phello__)/',
     # duplicated inits or mains are also common
     '(E|W): files-duplicate .+__init__\.py.+__init__\.py',
     '(E|W): files-duplicate .+__main__\.py.+__main__\.py',
