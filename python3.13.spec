@@ -17,7 +17,7 @@ URL: https://www.python.org/
 %global prerel b4
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: Python-2.0.1
 
 
@@ -293,6 +293,7 @@ BuildRequires: python-rpm-macros
 BuildRequires: readline-devel
 BuildRequires: redhat-rpm-config >= 127
 BuildRequires: sqlite-devel
+BuildRequires: systemtap-sdt-devel
 BuildRequires: tcl-devel
 BuildRequires: tk-devel
 BuildRequires: xz-devel
@@ -1745,6 +1746,10 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Tue Jul 23 2024 Miro Hrončok <mhroncok@redhat.com> - 3.13.0~b4-2
+- Explicitly BuildRequire systemtap-sdt-devel
+  https://fedoraproject.org/wiki/Changes/Separate_dtrace_package
+
 * Fri Jul 19 2024 Miro Hrončok <mhroncok@redhat.com> - 3.13.0~b4-1
 - Update to Python 3.13.0b4
 
