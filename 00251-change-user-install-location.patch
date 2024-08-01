@@ -51,7 +51,7 @@ index 0a0dc47b17..bb42e1cf5a 100644
          if os.path.isdir(sitedir):
              addsitedir(sitedir, known_paths)
 diff --git a/Lib/sysconfig/__init__.py b/Lib/sysconfig/__init__.py
-index 83e057c177..8b167dca31 100644
+index 80aef34471..4e4ea6aeea 100644
 --- a/Lib/sysconfig/__init__.py
 +++ b/Lib/sysconfig/__init__.py
 @@ -106,6 +106,12 @@
@@ -130,7 +130,7 @@ index 83e057c177..8b167dca31 100644
          # On Windows we want to substitute 'lib' for schemes rather
          # than the native value (without modifying vars, in case it
 diff --git a/Lib/test/test_sysconfig.py b/Lib/test/test_sysconfig.py
-index 37cee92768..ffb63452be 100644
+index 1ade49281b..e21ca34733 100644
 --- a/Lib/test/test_sysconfig.py
 +++ b/Lib/test/test_sysconfig.py
 @@ -121,8 +121,19 @@ def test_get_path(self):
