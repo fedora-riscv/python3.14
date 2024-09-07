@@ -14,10 +14,10 @@ URL: https://www.python.org/
 #  WARNING  When rebasing to a new Python version,
 #           remember to update the python3-docs package as well
 %global general_version %{pybasever}.0
-%global prerel rc1
+%global prerel rc2
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 3%{?dist}
+Release: 1%{?dist}
 License: Python-2.0.1
 
 
@@ -68,7 +68,7 @@ License: Python-2.0.1
 # This needs to be manually updated when we update Python.
 # Explore the sources tarball (you need the version before %%prep is executed):
 #  $ tar -tf Python-%%{upstream_version}.tar.xz | grep whl
-%global pip_version 24.1.1
+%global pip_version 24.2
 %global setuptools_version 67.6.1
 %global wheel_version 0.43.0
 # All of those also include a list of indirect bundled libs:
@@ -76,23 +76,22 @@ License: Python-2.0.1
 #  $ %%{_rpmconfigdir}/pythonbundles.py <(unzip -p Lib/ensurepip/_bundled/pip-*.whl pip/_vendor/vendor.txt)
 %global pip_bundled_provides %{expand:
 Provides: bundled(python3dist(cachecontrol)) = 0.14
-Provides: bundled(python3dist(certifi)) = 2024.2.2
+Provides: bundled(python3dist(certifi)) = 2024.7.4
 Provides: bundled(python3dist(distlib)) = 0.3.8
 Provides: bundled(python3dist(distro)) = 1.9
 Provides: bundled(python3dist(idna)) = 3.7
 Provides: bundled(python3dist(msgpack)) = 1.0.8
 Provides: bundled(python3dist(packaging)) = 24.1
-Provides: bundled(python3dist(platformdirs)) = 4.2.1
-Provides: bundled(python3dist(pygments)) = 2.17.2
+Provides: bundled(python3dist(platformdirs)) = 4.2.2
+Provides: bundled(python3dist(pygments)) = 2.18
 Provides: bundled(python3dist(pyproject-hooks)) = 1
 Provides: bundled(python3dist(requests)) = 2.32.3
 Provides: bundled(python3dist(resolvelib)) = 1.0.1
 Provides: bundled(python3dist(rich)) = 13.7.1
-Provides: bundled(python3dist(setuptools)) = 69.5.1
-Provides: bundled(python3dist(tenacity)) = 8.2.3
+Provides: bundled(python3dist(setuptools)) = 70.3
 Provides: bundled(python3dist(tomli)) = 2.0.1
 Provides: bundled(python3dist(truststore)) = 0.9.1
-Provides: bundled(python3dist(typing-extensions)) = 4.11
+Provides: bundled(python3dist(typing-extensions)) = 4.12.2
 Provides: bundled(python3dist(urllib3)) = 1.26.18
 }
 # setuptools
@@ -390,49 +389,6 @@ Source11: idle3.appdata.xml
 #
 # pypa/distutils integration: https://github.com/pypa/distutils/pull/70
 Patch251: 00251-change-user-install-location.patch
-
-# 00429 # fa7831be5e5365646d4dd400e23e977f83f64923
-# GH-118943: Fix another race condition when generating jit_stencils.h
-#
-# Another process might have already moved jit_stencils.h.new
-Patch429: 00429-gh-118943-fix-another-race-condition-when-generating-jit_stencils-h.patch
-
-# 00434 # 62b8e745105f68cec7016eccec1406911da01d66
-# gh-122728: Fix SystemError in PyEval_GetLocals()
-#
-# Fix PyEval_GetLocals() to avoid SystemError ("bad argument to
-# internal function"). Don't redefine the 'ret' variable in the if
-# block.
-#
-# Add an unit test on PyEval_GetLocals().
-Patch434: 00434-gh-122728-fix-systemerror-in-pyeval_getlocals.patch
-
-# 00435 # 66908394adb797c2c8463a74027c8646514423a0
-# gh-121650: Encode newlines in headers, and verify headers are sound
-#
-# Encode header parts that contain newlines
-#
-# Per RFC 2047:
-#
-# > [...] these encoding schemes allow the
-# > encoding of arbitrary octet values, mail readers that implement this
-# > decoding should also ensure that display of the decoded data on the
-# > recipient's terminal will not cause unwanted side-effects
-#
-# It seems that the "quoted-word" scheme is a valid way to include
-# a newline character in a header value, just like we already allow
-# undecodable bytes or control characters.
-# They do need to be properly quoted when serialized to text, though.
-#
-# Verify that email headers are well-formed
-#
-# This should fail for custom fold() implementations that aren't careful
-# about newlines.
-Patch435: 00435-gh-121650-encode-newlines-in-headers-and-verify-headers-are-sound.patch
-
-# 00436 # c76cc2aa3a2c30375ade4859b732ada851cc89ed
-# [CVE-2024-8088] gh-122905: Sanitize names in zipfile.Path.
-Patch436: 00436-cve-2024-8088-gh-122905-sanitize-names-in-zipfile-path.patch
 
 # (New patches go here ^^^)
 #
@@ -1782,6 +1738,9 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Sat Sep 07 2024 Karolina Surma <ksurma@redhat.com> - 3.13.0~rc2-1
+- Update to Python 3.13.0rc2
+
 * Fri Aug 23 2024 Charalampos Stratakis <cstratak@redhat.com> - 3.13.0~rc1-3
 - Security fix for CVE-2024-8088
 - Fixes: rhbz#2307462
