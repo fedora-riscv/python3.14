@@ -15,7 +15,7 @@
     repositories:
     - repo: "https://src.fedoraproject.org/tests/python.git"
       dest: "python"
-    pybasever: "3.13"
+    pybasever: "3.14"
     tests:
     - rpm_qa:
         run: rpm -qa

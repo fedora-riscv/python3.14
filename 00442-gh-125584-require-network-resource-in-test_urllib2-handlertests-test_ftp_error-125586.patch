@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Micha=C5=82=20G=C3=B3rny?= <mgorny@gentoo.org>
+Date: Wed, 16 Oct 2024 15:24:41 +0200
+Subject: [PATCH] 00442: gh-125584: Require network resource in
+ ``test_urllib2.HandlerTests.test_ftp_error`` (#125586)
+
+---
+ Lib/test/test_urllib2.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Lib/test/test_urllib2.py b/Lib/test/test_urllib2.py
+index 19179fdc95..b90ccc2f12 100644
+--- a/Lib/test/test_urllib2.py
++++ b/Lib/test/test_urllib2.py
+@@ -794,6 +794,7 @@ def connect_ftp(self, user, passwd, host, port, dirs,
+             self.assertEqual(headers.get("Content-type"), mimetype)
+             self.assertEqual(int(headers["Content-length"]), len(data))
+ 
++    @support.requires_resource("network")
+     def test_ftp_error(self):
+         class ErrorFTPHandler(urllib.request.FTPHandler):
+             def __init__(self, exception):
