@@ -51,7 +51,7 @@ index 92bd1ccdad..951784f3b4 100644
          if os.path.isdir(sitedir):
              addsitedir(sitedir, known_paths)
 diff --git a/Lib/sysconfig/__init__.py b/Lib/sysconfig/__init__.py
-index ed7b6a335d..2b1ee37775 100644
+index 7a4a8f65a5..c8fca72c01 100644
 --- a/Lib/sysconfig/__init__.py
 +++ b/Lib/sysconfig/__init__.py
 @@ -106,6 +106,12 @@
