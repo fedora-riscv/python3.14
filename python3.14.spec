@@ -17,7 +17,7 @@ URL: https://www.python.org/
 %global prerel a6
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: Python-2.0.1
 
 
@@ -123,10 +123,13 @@ Provides: bundled(python3dist(packaging)) = 24
 
 # PEP 744: JIT Compilation
 # Whether to build with the experimental JIT compiler
-# We can only have this on Fedora 41+, where clang 19+ is available
-# And only on certain architectures: https://peps.python.org/pep-0744/#support
+# Only possible on certain architectures: https://peps.python.org/pep-0744/#support
 # The freethreading build (when enabled) does not support JIT yet
-%bcond jit %[(0%{?fedora} >= 41 || 0%{?rhel} >= 10) && ("%{_arch}" == "x86_64" || "%{_arch}" == "aarch64")]
+%bcond jit %["%{_arch}" == "x86_64" || "%{_arch}" == "aarch64"]
+# Whether to build the JIT stencils (or else use the prebuilt ones)
+# We can only do this on Fedora 41+, where clang 19+ is available
+# We don't do it in RHEL, see https://github.com/fedora-eln/eln/issues/207
+%bcond jit_build_stencils %[%{with jit} && 0%{?fedora} >= 41]
 %if %{with jit}
 # When built with JIT, it still needs to be enabled on runtime via PYTHON_JIT=1
 %global jit_flag --enable-experimental-jit=yes-off
@@ -278,7 +281,7 @@ BuildRequires: glibc-all-langpacks
 BuildRequires: tzdata
 %endif
 
-%if %{with jit}
+%if %{with jit_build_stencils}
 BuildRequires: clang(major) = 19
 BuildRequires: llvm(major) = 19
 %endif
@@ -331,6 +334,15 @@ Source10: idle3.desktop
 
 # AppData file for idle3
 Source11: idle3.appdata.xml
+
+# Pre-generated JIT stencils (see PEP 774)
+# Only used on platforms without the required LLVM version
+# $ bash download-jit-stencils-from-koji.sh KOJI_TASK_URL|KOJI_TASK_ID
+Source30: download-jit-stencils-from-koji.sh
+Source31: Python-%{upstream_version}-aarch64-debug-jit_stencils.h
+Source32: Python-%{upstream_version}-aarch64-optimized-jit_stencils.h
+Source33: Python-%{upstream_version}-x86_64-debug-jit_stencils.h
+Source34: Python-%{upstream_version}-x86_64-optimized-jit_stencils.h
 
 # (Patches taken from github.com/fedora-python/cpython)
 
@@ -862,15 +874,22 @@ BuildPython() {
   $ExtraConfigArgs \
   %{nil}
 
+%if %{with jit} && %{without jit_build_stencils}
+  if [[ ! "$ConfName" =~ ^freethreading ]]; then
+    cp -a %{_sourcedir}/Python-%{upstream_version}-%{_arch}-${ConfName}-jit_stencils.h jit_stencils.h
+    sed -i '/rm -f jit_stencils.h/d' Makefile  # hackish way of preventing PGO task to clean this file
+  fi
+%endif
+
 %global flags_override EXTRA_CFLAGS="$MoreCFlags" CFLAGS_NODIST="$CFLAGS_NODIST $MoreCFlags"
 
 %if %{without bootstrap}
   # Regenerate generated files (needs python3)
-  %make_build %{flags_override} regen-all PYTHON_FOR_REGEN="python%{pybasever}"
+  %make_build %{flags_override} regen-all PYTHON_FOR_REGEN="python%{pybasever}" %{?with_jit:%{!?with_jit_build_stencils:JIT_DEPS=}}
 %endif
 
   # Invoke the build
-  %make_build %{flags_override}
+  %make_build %{flags_override} %{?with_jit:%{!?with_jit_build_stencils:JIT_DEPS=}}
 
   popd
   echo FINISHED: BUILD OF PYTHON FOR CONFIGURATION: $ConfName
@@ -966,7 +985,7 @@ InstallPython() {
   mkdir -p $ConfDir
   pushd $ConfDir
 
-  %make_install EXTRA_CFLAGS="$MoreCFlags"
+  %make_install EXTRA_CFLAGS="$MoreCFlags" %{?with_jit:%{!?with_jit_build_stencils:JIT_DEPS=}}
 
   popd
 
@@ -1698,6 +1717,9 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Wed Mar 26 2025 Miro Hrončok <mhroncok@redhat.com> - 3.14.0~a6-2
+- Use prebuilt JIT stencils on platforms without LLVM 19
+
 * Mon Mar 17 2025 Karolina Surma <ksurma@redhat.com> - 3.14.0~a6-1
 - Update to Python 3.14.0a6
 
