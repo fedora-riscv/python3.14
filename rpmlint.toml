@@ -37,6 +37,9 @@ Filters = [
     # if this regex needs to be relaxed in the future, make sure it **does not** match pyc files in __pycache__
     'python-bytecode-without-source /usr/lib(64)?/python3\.\d+t?/(encodings|pydoc_data)/[^/]+.pyc',
 
+    # https://docs.fedoraproject.org/en-US/packaging-guidelines/RPM_Source_Dir/#_exceptions
+    'use-of-RPM_SOURCE_DIR',
+
     # DUPLICATE FILES
     # test data are often duplicated
     '(E|W): files-duplicate /usr/lib(64)?/python3\.\d+t?/(test|__phello__)/',
