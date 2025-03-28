@@ -31,6 +31,9 @@
     - selftest:
         dir: python/selftest
         run: "VERSION={{ pybasever }} X='-i test_check_probes -i test_sysconfigdata_json' ./parallel.sh"
+    - selftest_jit:
+        dir: python/selftest
+        run: "VERSION={{ pybasever }} PYTHON_JIT=1 X='-i test_check_probes -i test_sysconfigdata_json' ./parallel.sh"
     - debugtest:
         dir: python/selftest
         # test_base_interpreter: https://github.com/python/cpython/issues/131372
