@@ -336,8 +336,15 @@ Source10: idle3.desktop
 Source11: idle3.appdata.xml
 
 # Pre-generated JIT stencils (see PEP 774)
-# Only used on platforms without the required LLVM version
-# $ bash download-jit-stencils-from-koji.sh KOJI_TASK_URL|KOJI_TASK_ID
+# As the PEP was deferred, we use stencils we built for ourselves.
+# Only used on platforms without the required LLVM version.
+#
+# When updating Python:
+#  1. touch the .h files (create them empty)
+#  2. scratch build Python on platform with required LLVM version (usually rawhide)
+#  3. download the files from Koji:
+#    $ bash download-jit-stencils-from-koji.sh KOJI_TASK_URL|KOJI_TASK_ID
+#  4. add the files to lookaside cache with fedpkg new-sources
 Source30: download-jit-stencils-from-koji.sh
 Source31: Python-%{upstream_version}-aarch64-debug-jit_stencils.h
 Source32: Python-%{upstream_version}-aarch64-optimized-jit_stencils.h
