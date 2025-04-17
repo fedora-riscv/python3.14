@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Karolina Surma <ksurma@redhat.com>
 Date: Thu, 10 Apr 2025 13:46:25 +0200
-Subject: [PATCH] 00456: Find the correct group name in
- test_group_no_follow_symlinks
+Subject: 00456: Find the correct group name in test_group_no_follow_symlinks
 
 Reported: https://github.com/python/cpython/issues/132356
 Fix proposed upstream: https://github.com/python/cpython/pull/132357
