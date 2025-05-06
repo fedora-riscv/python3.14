@@ -67,3 +67,4 @@
     - glibc-all-langpacks # for locale tests
     - marshalparser  # for testing compatibility (magic numbers) with marshalparser
     - rpm  # for debugging
+    - perf # for test_perf_profiler
