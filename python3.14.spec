@@ -17,7 +17,7 @@ URL: https://www.python.org/
 %global prerel b1
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: Python-2.0.1
 
 
@@ -377,6 +377,18 @@ Patch459: 00459-apply-intel-control-flow-technology-for-x86-64.patch
 #
 # This can be removed when Fedora 41 goes EOL (or updates setuptools).
 Patch461: 00461-downstream-only-install-wheel-in-test-venvs-when-setuptools-71.patch
+
+# 00463 # dd1fef70c3aac961e938c87b851c694f367ab04d
+# gh-133653: Fix argparse.ArgumentParser with the formatter_class argument (GH-133813) (GH-133941)
+#
+# * Fix TypeError when formatter_class is a custom subclass of
+#   HelpFormatter.
+# * Fix TypeError when formatter_class is not a subclass of
+#   HelpFormatter and non-standard prefix_char is used.
+# * Fix support of colorizing when formatter_class is not a subclass of
+#   HelpFormatter.
+# * Remove the prefix_chars parameter of HelpFormatter.
+Patch463: 00463-gh-133653-fix-argparse-argumentparser-with-the-formatter_class-argument-gh-133813-gh-133941.patch
 
 # (New patches go here ^^^)
 #
@@ -1724,6 +1736,9 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Fri May 16 2025 Karolina Surma <ksurma@redhat.com> - 3.14.0~b1-2
+- Backport argparse fix
+
 * Wed May 07 2025 Karolina Surma <ksurma@redhat.com> - 3.14.0~b1-1
 - Update to Python 3.14.0b1
 
