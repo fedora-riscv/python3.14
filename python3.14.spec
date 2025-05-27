@@ -258,6 +258,7 @@ BuildRequires: gnupg2
 BuildRequires: libX11-devel
 BuildRequires: libffi-devel
 BuildRequires: libuuid-devel
+BuildRequires: libzstd-devel
 BuildRequires: make
 BuildRequires: mpdecimal-devel
 BuildRequires: ncurses-devel
@@ -1453,6 +1454,7 @@ CheckPython freethreading
 %{1}/_struct.%{2}.so\
 %{1}/_uuid.%{2}.so\
 %{1}/_zoneinfo.%{2}.so\
+%{1}/_zstd.%{2}.so\
 %{1}/array.%{2}.so\
 %{1}/binascii.%{2}.so\
 %{1}/cmath.%{2}.so\
