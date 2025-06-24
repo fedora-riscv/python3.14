@@ -140,9 +140,11 @@ Provides: bundled(python3dist(zipp)) = 3.19.2
 %if %{with main_python}
 %global pkgname python3
 %global exename python3
+%global python3_pkgversion 3
 %else
 %global pkgname python%{pybasever}
 %global exename python%{pybasever}
+%global python3_pkgversion %{pybasever}
 %endif
 
 # ABIFLAGS, LDVERSION and SOABI are in the upstream configure.ac
