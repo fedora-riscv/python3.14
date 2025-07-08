@@ -130,7 +130,7 @@ index f93b98dd68..f6dbd5f5c3 100644
          # On Windows we want to substitute 'lib' for schemes rather
          # than the native value (without modifying vars, in case it
 diff --git a/Lib/test/test_sysconfig.py b/Lib/test/test_sysconfig.py
-index d30f69ded6..49449c652f 100644
+index 7af3144d69..721017a1f8 100644
 --- a/Lib/test/test_sysconfig.py
 +++ b/Lib/test/test_sysconfig.py
 @@ -132,8 +132,19 @@ def test_get_path(self):
