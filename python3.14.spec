@@ -49,7 +49,7 @@ URL: https://www.python.org/
 %global prerel rc1
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: Python-2.0.1
 
 
@@ -398,6 +398,12 @@ Patch464: 00464-enable-pac-and-bti-protections-for-aarch64.patch
 # in the conditionalized skip to a release available in CentOS Stream 10,
 # which is tested as working.
 Patch466: 00466-downstream-only-skip-tests-not-working-with-older-expat-version.patch
+
+# 00468 # 9b893fcd2497253dbb5a971b527e1ab9fc67ba60
+# gh-137288: Fix bug where boolean expressions are not associated with the correct exception handler
+#
+# This bumps the pyc magic number.
+Patch468: 00468-gh-137288-fix-bug-where-boolean-expressions-are-not-associated-with-the-correct-exception-handler.patch
 
 # (New patches go here ^^^)
 #
@@ -1736,6 +1742,10 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Tue Aug 12 2025 Miro Hrončok <mhroncok@redhat.com> - 3.14.0~rc1-3
+- Fix bug where boolean expressions are not associated with the correct exception handler
+- Bump the pyc magic number (to match a future Python 3.14 release)
+
 * Fri Jul 25 2025 Fedora Release Engineering <releng@fedoraproject.org> - 3.14.0~rc1-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_43_Mass_Rebuild
 
