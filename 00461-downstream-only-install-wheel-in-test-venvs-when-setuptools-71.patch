@@ -10,10 +10,10 @@ This can be removed when Fedora 41 goes EOL (or updates setuptools).
  1 file changed, 8 insertions(+), 1 deletion(-)
 
 diff --git a/Lib/test/support/__init__.py b/Lib/test/support/__init__.py
-index a719e49ef3..209f77d52d 100644
+index 88f6110351..210ddcdbe3 100644
 --- a/Lib/test/support/__init__.py
 +++ b/Lib/test/support/__init__.py
-@@ -2502,9 +2502,16 @@ def run_command(cmd):
+@@ -2512,9 +2512,16 @@ def run_command(cmd):
          else:
              python = os.path.join(venv, 'bin', python_exe)
  
