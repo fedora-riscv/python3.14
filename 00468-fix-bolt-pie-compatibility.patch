@@ -1,0 +1,196 @@
+From 71ec0df1d6a163798f157a75ea493f023b00295d Mon Sep 17 00:00:00 2001
+From: Charalampos Stratakis <cstratak@redhat.com>
+Date: Thu, 9 Oct 2025 12:33:53 +0200
+Subject: [PATCH 1/3] gh-101525: Add GCC's LTO-generated function clones, with
+ computed gotos, to BOLT skip list
+
+When building with --with-lto, --enable-bolt and --enable-shared, GCC creates
+optimized function clones with the suffix .lto_priv.0.
+
+The sre_ucs*_match functions use computed gotos, which BOLT cannot
+optimize, so their .lto_priv.0 clones must be skipped as well.
+
+Static builds and Clang's LTO implementation are not affected.
+---
+ configure.ac | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 4fe6b87..7b7606d 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2155,7 +2155,8 @@ then
+       dnl At least LLVM 19.x doesn't support computed gotos in PIC compiled code.
+       dnl Exclude functions containing computed gotos.
+       dnl TODO this may be fixed in LLVM 20.x via https://github.com/llvm/llvm-project/pull/120267.
+-      [-skip-funcs=_PyEval_EvalFrameDefault,sre_ucs1_match/1,sre_ucs2_match/1,sre_ucs4_match/1]
++      dnl GCC's LTO creates .lto_priv.0 clones of these functions.
++      [-skip-funcs=_PyEval_EvalFrameDefault,sre_ucs1_match/1,sre_ucs2_match/1,sre_ucs4_match/1,sre_ucs1_match.lto_priv.0/1,sre_ucs2_match.lto_priv.0/1,sre_ucs4_match.lto_priv.0/1]
+     ")]
+   )
+ fi
+-- 
+2.51.0
+
+
+From 20a6761560a988c751becb6eb7932c9f80e6ccd4 Mon Sep 17 00:00:00 2001
+From: Charalampos Stratakis <cstratak@redhat.com>
+Date: Thu, 16 Oct 2025 13:48:35 +0200
+Subject: [PATCH 2/3] gh-101525: Check whether to skip functions with computed
+ gotos during BOLT runs
+
+With LLVM >= 21.1.0 BOLT can handle computed gotos in PIC compiled code.
+
+Check for the LLVM version during configure to determine if we can safely skip those functions.
+---
+ configure.ac | 32 ++++++++++++++++++++++++++------
+ 1 file changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/configure.ac b/configure.ac
+index 7b7606d..f48248a 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2122,6 +2122,23 @@ if test "$Py_BOLT" = 'true' ; then
+     AC_MSG_ERROR([llvm-bolt is required for a --enable-bolt build but could not be found.])
+   fi
+ 
++  # Check BOLT version to determine if we need to skip functions with computed gotos.
++  AC_MSG_CHECKING([llvm-bolt version])
++  llvm_bolt_version=$("${LLVM_BOLT}" --version 2>/dev/null | grep -oE '[[0-9]]+\.[[0-9]]+\.[[0-9]]+' | head -1)
++  AC_MSG_RESULT([${llvm_bolt_version}])
++
++  # Parse version
++  llvm_bolt_major=$(echo "${llvm_bolt_version}" | cut -d. -f1)
++  llvm_bolt_minor=$(echo "${llvm_bolt_version}" | cut -d. -f2)
++
++  bolt_need_skip_computed_goto="yes"
++  if test -n "${llvm_bolt_major}" && test "${llvm_bolt_major}" -ge 21; then
++    if test "${llvm_bolt_major}" -gt 21 || test "${llvm_bolt_minor}" -ge 1; then
++      bolt_need_skip_computed_goto="no"
++      AC_MSG_RESULT([LLVM ${llvm_bolt_version} supports computed gotos])
++    fi
++  fi
++
+   AC_SUBST([MERGE_FDATA])
+   AC_PATH_TOOL([MERGE_FDATA], [merge-fdata], [''], [${llvm_path}])
+   if test -n "${MERGE_FDATA}" -a -x "${MERGE_FDATA}"
+@@ -2151,15 +2168,18 @@ then
+     [BOLT_COMMON_FLAGS],
+     [m4_normalize("
+       [-update-debug-sections]
+-
+-      dnl At least LLVM 19.x doesn't support computed gotos in PIC compiled code.
+-      dnl Exclude functions containing computed gotos.
+-      dnl TODO this may be fixed in LLVM 20.x via https://github.com/llvm/llvm-project/pull/120267.
+-      dnl GCC's LTO creates .lto_priv.0 clones of these functions.
+-      [-skip-funcs=_PyEval_EvalFrameDefault,sre_ucs1_match/1,sre_ucs2_match/1,sre_ucs4_match/1,sre_ucs1_match.lto_priv.0/1,sre_ucs2_match.lto_priv.0/1,sre_ucs4_match.lto_priv.0/1]
+     ")]
+   )
++
++  dnl BOLT versions before LLVM 21.1.0 don't support computed gotos in PIC compiled code.
++  dnl Exclude functions containing computed gotos for older versions.
++  dnl Fixed in LLVM 21.1.0+ via https://github.com/llvm/llvm-project/pull/120267
++  dnl GCC's LTO creates .lto_priv.0 clones of these functions.
++  if test "${bolt_need_skip_computed_goto}" = "yes"; then
++    BOLT_COMMON_FLAGS="${BOLT_COMMON_FLAGS} -skip-funcs=_PyEval_EvalFrameDefault,sre_ucs1_match/1,sre_ucs2_match/1,sre_ucs4_match/1,sre_ucs1_match.lto_priv.0/1,sre_ucs2_match.lto_priv.0/1,sre_ucs4_match.lto_priv.0/1"
++  fi
+ fi
++AC_MSG_RESULT([$BOLT_COMMON_FLAGS])
+ 
+ AC_ARG_VAR(
+   [BOLT_INSTRUMENT_FLAGS],
+-- 
+2.51.0
+
+
+From c03e2acbaf699764f69a89f4c6d27374182d5e8b Mon Sep 17 00:00:00 2001
+From: Charalampos Stratakis <cstratak@redhat.com>
+Date: Wed, 15 Oct 2025 18:28:21 +0200
+Subject: [PATCH 3/3] configure: Add PIE detection logic for BOLT optimizations
+ compatibility
+
+BOLT requires the --relocs flag if a binary is built as PIE
+(Position Independent Executable).
+
+Test if a build system enforces PIE during compilation, via the
+preprocessor macros, or via linkage via creating a test binary.
+
+If so, -fno-pie and -no-pie flags will not be enforced when
+--enable-bolt is used and --relocs will be added to the BOLT flags.
+---
+ configure.ac | 52 ++++++++++++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 48 insertions(+), 4 deletions(-)
+
+diff --git a/configure.ac b/configure.ac
+index f48248a..92b8938 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2109,10 +2109,49 @@ if test "$Py_BOLT" = 'true' ; then
+   # These flags are required for bolt to work:
+   LDFLAGS_NODIST="$LDFLAGS_NODIST -Wl,--emit-relocs"
+ 
+-  # These flags are required to get good performance from bolt:
+-  CFLAGS_NODIST="$CFLAGS_NODIST -fno-pie"
+-  # We want to add these no-pie flags to linking executables but not shared libraries:
+-  LINKCC="$LINKCC -fno-pie -no-pie"
++  # Detect if PIE is enabled
++  # Compile-time PIE: -fPIE in CFLAGS (defines __PIE__)
++  # Link-time PIE: -pie for link (no __PIE__ defined)
++  # We need to check CFLAGS and LDFLAGS.
++  AC_MSG_CHECKING([whether PIE is enabled by default])
++
++  pie_enabled=no
++
++  # Check for compile-time PIE (-fPIE defines __PIE__/__pie__)
++  # Save original CFLAGS and temporarily add CFLAGS_NODIST to test
++  save_CFLAGS="$CFLAGS"
++  CFLAGS="$CFLAGS $CFLAGS_NODIST"
++  AC_PREPROC_IFELSE([AC_LANG_SOURCE([[
++    #if !defined(__PIE__) && !defined(__pie__)
++    #error PIE not enabled
++    #endif
++  ]])],
++  [pie_enabled=yes],
++  [])
++  CFLAGS="$save_CFLAGS"
++
++  # Check for link-time PIE (test if linker produces PIE by default)
++  if test "$pie_enabled" = "no"; then
++    save_LDFLAGS="$LDFLAGS"
++    LDFLAGS="$LDFLAGS $LDFLAGS_NODIST"
++    AC_LINK_IFELSE([AC_LANG_PROGRAM([[]],[[]])],
++      [if file conftest$EXEEXT 2>/dev/null | grep -q -E 'pie executable|shared object'; then
++         pie_enabled=yes
++       fi],
++      [])
++    LDFLAGS="$save_LDFLAGS"
++  fi
++
++  AC_MSG_RESULT([$pie_enabled])
++
++  # Only add -fno-pie flags if PIE is not enabled by default.
++  # If PIE is enabled, these flags would conflict with the build system's PIE enforcement.
++  if test "$pie_enabled" = "no"; then
++    # These flags are required to get good performance from bolt:
++    CFLAGS_NODIST="$CFLAGS_NODIST -fno-pie"
++    # We want to add these no-pie flags to linking executables but not shared libraries:
++    LINKCC="$LINKCC -fno-pie -no-pie"
++  fi
+   AC_SUBST([LLVM_BOLT])
+   AC_PATH_TOOL([LLVM_BOLT], [llvm-bolt], [''], [${llvm_path}])
+   if test -n "${LLVM_BOLT}" -a -x "${LLVM_BOLT}"
+@@ -2178,6 +2217,11 @@ then
+   if test "${bolt_need_skip_computed_goto}" = "yes"; then
+     BOLT_COMMON_FLAGS="${BOLT_COMMON_FLAGS} -skip-funcs=_PyEval_EvalFrameDefault,sre_ucs1_match/1,sre_ucs2_match/1,sre_ucs4_match/1,sre_ucs1_match.lto_priv.0/1,sre_ucs2_match.lto_priv.0/1,sre_ucs4_match.lto_priv.0/1"
+   fi
++
++  # Add --relocs flag if PIE is enabled, as BOLT requires it for PIE binaries
++  if test "${pie_enabled:-no}" = "yes"; then
++    BOLT_COMMON_FLAGS="${BOLT_COMMON_FLAGS} --relocs"
++  fi
+ fi
+ AC_MSG_RESULT([$BOLT_COMMON_FLAGS])
+ 
+-- 
+2.51.0
+

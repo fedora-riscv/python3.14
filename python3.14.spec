@@ -49,7 +49,7 @@ URL: https://www.python.org/
 #global prerel ...
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: Python-2.0.1
 
 
@@ -270,6 +270,9 @@ BuildRequires: libX11-devel
 BuildRequires: libffi-devel
 BuildRequires: libuuid-devel
 BuildRequires: libzstd-devel
+%ifarch x86_64 aarch64
+BuildRequires: llvm-bolt
+%endif
 BuildRequires: make
 BuildRequires: mpdecimal-devel
 BuildRequires: ncurses-devel
@@ -397,6 +400,12 @@ Patch464: 00464-enable-pac-and-bti-protections-for-aarch64.patch
 # in the conditionalized skip to a release available in CentOS Stream 10,
 # which is tested as working.
 Patch466: 00466-downstream-only-skip-tests-not-working-with-older-expat-version.patch
+
+# 00468 # Fix BOLT PIE compatibility
+# https://github.com/python/cpython/pull/139840
+# https://github.com/python/cpython/pull/140203
+# https://github.com/python/cpython/pull/140250
+Patch468: 00468-fix-bolt-pie-compatibility.patch
 
 # (New patches go here ^^^)
 #
@@ -920,6 +929,9 @@ BuildPython() {
   --enable-loadable-sqlite-extensions \
   --with-dtrace \
   --with-lto \
+%ifarch x86_64 aarch64
+  --enable-bolt \
+%endif
   --with-ssl-default-suites=openssl \
   --without-static-libpython \
 %if %{with rpmwheels}
@@ -1770,6 +1782,9 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Fri Oct 17 2025 Charalampos Stratakis <cstratak@redhat.com> - 3.14.0-2
+- Enable bolt optimizations
+
 * Tue Oct 07 2025 Karolina Surma <ksurma@redhat.com> - 3.14.0-1
 - Update to Python 3.14.0
 
