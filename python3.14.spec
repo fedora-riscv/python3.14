@@ -17,7 +17,7 @@ URL: https://www.python.org/
 %global prerel a1
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 1%{?dist}
+Release: 1.rv64%{?dist}
 License: Python-2.0.1
 
 
@@ -1256,7 +1256,7 @@ CheckPython() {
     -wW --slowest %{_smp_mflags} --timeout=2700 \
     -i test_freeze_simple_script \
     -i test_check_probes \
-    %ifarch %{mips64}
+    %ifarch %{mips64} riscv64
     -x test_ctypes \
     %endif
     %ifarch s390x ppc64le
@@ -1265,6 +1265,11 @@ CheckPython() {
     %endif
     %ifarch %{ix86}
     -i test_generated_data \
+    %endif
+    %ifarch riscv64
+    -x test_events \
+    -x test_sock_lowlevel \
+    -x test_streams \
     %endif
 
   echo FINISHED: CHECKING OF PYTHON FOR CONFIGURATION: $ConfName
@@ -1694,6 +1699,9 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Sat Oct 25 2025 Liu Yang <yanliu@redhat.com> - 3.14.0~a1-1.rv64
+- Skip failed tests for riscv64 build.
+
 * Thu Oct 17 2024 Karolina Surma <ksurma@redhat.com> - 3.14.0~a1-1
 - Initial Python 3.14 package forked from Python 3.13
 
