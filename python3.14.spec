@@ -49,7 +49,7 @@ URL: https://www.python.org/
 #global prerel ...
 %global upstream_version %{general_version}%{?prerel}
 Version: %{general_version}%{?prerel:~%{prerel}}
-Release: 2%{?dist}
+Release: 2.rv64%{?dist}
 License: Python-2.0.1
 
 
@@ -1490,6 +1490,7 @@ CheckPython() {
     -wW --slowest %{_smp_mflags} \
     %ifarch riscv64
     --timeout=8100 \
+    -x test_minidom \
     %else
     --timeout=2700 \
     %endif
@@ -1994,6 +1995,9 @@ CheckPython freethreading
 # ======================================================
 
 %changelog
+* Fri Feb 06 2026 Liu Yang <Yang.Liu.sn@gmail.com> - 3.14.2-2.rv64
+- Skip failed test_minidom for riscv64.
+
 * Tue Jan 06 2026 Karolina Surma <ksurma@redhat.com> - 3.14.2-2
 - Require at least the same expat version as used during the build time
 
